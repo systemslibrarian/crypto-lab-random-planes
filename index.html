@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<script>(function(){try{localStorage.setItem('theme','dark')}catch(e){}document.documentElement.setAttribute('data-theme','dark')})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Turn RANDU triples into 15 visible sheets, predict its output, and compare Java and Web Crypto generators.">
+<title>Random Planes — crypto-lab</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛩️</text></svg>">
+</head>
+<body>
+<style>
+  .cl-topbar{--cl-ink:color-mix(in srgb,var(--accent,#35d6bb) 60%,#eafff8);display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem clamp(.9rem,3vw,2rem);background:#0b1512;border-bottom:1px solid color-mix(in srgb,var(--accent,#35d6bb) 22%,transparent);font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;position:sticky;top:0;z-index:100}
+  .cl-brand{display:flex;align-items:center;gap:.8rem;text-decoration:none}.cl-badge{flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;border:1.5px solid var(--accent,#35d6bb);border-radius:10px;color:var(--cl-ink);font-weight:700;font-size:.95rem;letter-spacing:.05em}.cl-brand-text{display:flex;flex-direction:column;line-height:1.15}.cl-title{color:#eafff8;font-weight:700;font-size:1.05rem;letter-spacing:.12em}.cl-sub{color:#8fb7ac;font-size:.72rem;letter-spacing:.04em}.cl-actions{display:flex;align-items:center;gap:.5rem}.cl-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .85rem;border-radius:10px;border:1px solid color-mix(in srgb,var(--cl-ink) 70%,transparent);background:transparent;color:var(--cl-ink);cursor:pointer;font:inherit;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:background .15s,border-color .15s,color .15s}.cl-btn:hover{background:color-mix(in srgb,var(--accent,#35d6bb) 14%,transparent);border-color:var(--accent,#35d6bb);color:#eafff8}.cl-btn svg{width:15px;height:15px}
+  .cl-skip-link{position:absolute;left:.5rem;top:-4rem;z-index:101;padding:.55rem 1rem;border-radius:0 0 10px 10px;background:#eafff8;color:#0b1512;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-weight:700;font-size:.8rem;letter-spacing:.04em;text-decoration:none;transition:top .15s ease}.cl-skip-link:focus{top:0;outline:2px solid var(--accent,#35d6bb);outline-offset:2px}
+  @media(max-width:560px){.cl-sub{display:none}.cl-btn span{display:none}.cl-btn svg{margin:0}}
+  @media(pointer:coarse){.cl-btn{min-height:44px}}
+  @media(pointer:coarse) and (min-width:380px){.cl-btn{min-width:44px}}
+</style>
+<a class="cl-skip-link" href="#app">Skip to content</a>
+<header class="cl-topbar" role="banner" aria-label="Crypto Lab">
+  <a class="cl-brand" href="https://crypto-lab.systemslibrarian.dev/"><span class="cl-badge">CL</span><span class="cl-brand-text"><span class="cl-title">CRYPTO LAB</span><span class="cl-sub">systemslibrarian.dev</span></span></a>
+  <nav class="cl-actions" aria-label="Crypto Lab navigation">
+    <a class="cl-btn" href="https://crypto-lab.systemslibrarian.dev/" aria-label="Crypto Lab menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg><span>Menu</span></a>
+    <a class="cl-btn" href="https://github.com/systemslibrarian/crypto-lab-random-planes" target="_blank" rel="noopener" aria-label="View this project on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7 0-.7 0-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.3 5 18.3 5.3 18.3 5.3c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg><span>GitHub</span></a>
+  </nav>
+</header>
+<div class="page-column">
+  <header class="cl-hero" role="group" aria-label="Random Planes introduction">
+    <div class="cl-hero-main"><h1 class="cl-hero-title">Random Planes</h1><p class="cl-hero-sub">RANDU · java.util.Random · Web Crypto</p><p class="cl-hero-desc">Plots three number generators as 3D point clouds, turns RANDU until its points line up in 15 flat sheets, then predicts the next number.</p></div>
+    <aside class="cl-hero-why" aria-label="Why it matters"><span class="cl-hero-why-label">WHY IT MATTERS</span><p class="cl-hero-why-text">A key or one-time pad must be unpredictable, not merely balanced. A hidden rule can be invisible from one angle and obvious from another—and a cloud with no visible pattern can still be predictable.</p></aside>
+  </header>
+  <nav class="exhibit-strip" aria-label="Exhibits"><ol role="list">
+    <li role="listitem"><a class="exhibit-strip-item" href="#look"><span class="exhibit-strip-num" aria-hidden="true">01</span><span>Look &amp; turn</span></a></li>
+    <li role="listitem"><a class="exhibit-strip-item" href="#why"><span class="exhibit-strip-num" aria-hidden="true">02</span><span>Why &amp; predict</span></a></li>
+    <li role="listitem"><a class="exhibit-strip-item" href="#java"><span class="exhibit-strip-num" aria-hidden="true">03</span><span>Java comparison</span></a></li>
+    <li role="listitem"><a class="exhibit-strip-item" href="#control"><span class="exhibit-strip-num" aria-hidden="true">04</span><span>Browser control</span></a></li>
+    <li role="listitem"><a class="exhibit-strip-item" href="#explain"><span class="exhibit-strip-num" aria-hidden="true">05</span><span>Explain</span></a></li>
+  </ol></nav>
+  <main id="app" tabindex="-1">
+    <section class="exhibit cloud-exhibit" id="look" aria-labelledby="look-title">
+      <div class="section-heading"><p class="section-kicker">LOOK FIRST. THEN MAKE THE PATTERN VISIBLE.</p><h2 id="look-title">Does this look random to you?</h2><p>Each point is three consecutive outputs. Drag the cloud yourself, or use the slider. The opening view is deliberately forty degrees away from the sheets.</p></div>
+      <div class="cloud-toolbar">
+        <div class="field"><label for="generator">Number generator</label><select id="generator"><option value="randu">RANDU</option><option value="java">java.util.Random</option><option value="browser">Web Crypto</option></select></div>
+        <div class="toolbar-actions"><button class="button" id="overview" type="button">Overview</button><button class="button" id="reset" type="button">Reset</button></div>
+      </div>
+      <div class="viewport" id="viewport"><canvas id="cloud-canvas" tabindex="0" aria-label="Interactive 3D point cloud. Drag to turn, use arrow keys to rotate, plus and minus to zoom, and Home for Overview."></canvas><span class="axis-note" aria-hidden="true">x · y · z &nbsp; Z UP</span><span class="canvas-hint">DRAG TO TURN · ARROW KEYS · + / −</span></div>
+      <p class="view-announcement" id="view-announcement" role="status" aria-live="polite" data-verdict="view">Opening view · 40.0° from the sheets</p>
+      <div class="turn-control"><div class="label-row"><label for="turn">Turn the cloud</label><output id="turn-angle" for="turn">40.0° from edge-on</output></div><input id="turn" type="range" min="-5" max="40" step="0.1" value="40"><div class="range-labels" aria-hidden="true"><span>5° past reveal</span><span>Edge-on · 0°</span><span>Opening · 40°</span></div></div>
+      <div class="zoom-controls" role="group" aria-label="Camera zoom"><button class="button" id="zoom-out" type="button">Zoom out</button><button class="button" id="zoom-in" type="button">Zoom in</button></div>
+      <div class="measurement-grid">
+        <div class="measurement"><span>Leading bit 1s</span><strong id="leading-bit">—</strong><small id="sample-count">— outputs</small></div>
+        <div class="measurement"><span>Sheets computed from triples</span><strong id="sheet-count">—</strong><small id="renderer-used">Building view…</small></div>
+      </div>
+      <div class="first-impression"><p>Record your first impression. This is not a score.</p><div class="button-row" role="group" aria-label="Does the opening cloud look random?"><button class="button" id="looks-yes" type="button" aria-pressed="false">Yes, it looks random</button><button class="button" id="looks-no" type="button" aria-pressed="false">No, I see a pattern</button></div><p id="look-record" role="status" aria-live="polite">No first impression recorded.</p></div>
+      <div class="sheet-actions"><button class="button button-primary" id="colour-sheets" type="button" hidden>Colour each sheet</button><p id="sheet-explanation">The reveal has not been found yet. Nothing turns automatically.</p></div>
+      <details><summary>What the leading-bit count tells you</summary><div class="details-body"><p>This counts 1s in the highest output bit, not a test of the whole sequence. RANDU uses 31-bit values; Java and the browser use 32-bit values. With an odd RANDU seed every output is odd, so its <strong>last</strong> bit is always 1—a separate weakness this leading-bit readout would not show.</p><p id="structure-note">RANDU’s sheet normal is (9, −6, 1), with spacing 1/√118 ≈ 0.0921 of the cube’s side.</p></div></details>
+      <form class="settings" id="settings-form" novalidate><div class="field" id="seed-field"><label for="seed">RANDU seed · positive odd number</label><input id="seed" name="seed" type="text" inputmode="numeric" value="12345" autocomplete="off" aria-describedby="seed-help"><small id="seed-help">Even, zero, blank and non-numeric seeds are refused.</small></div><div class="field"><label for="point-count">Points · 400 to 10,000</label><input id="point-count" type="number" min="400" max="10000" step="100" value="5000"></div><button class="button" type="submit">Apply settings</button></form><p class="form-message" id="settings-message" role="status" aria-live="polite">5,000 non-overlapping triples.</p>
+    </section>
+
+    <section class="exhibit" id="why" aria-labelledby="why-title">
+      <p class="section-kicker">THE RULE BEHIND THE PICTURE</p><h2 id="why-title">Each number is built from the two before it.</h2>
+      <p>For these first two RANDU outputs, work out the third. You can do the arithmetic yourself or reveal the rule.</p>
+      <div class="output-pair"><div><span>First output</span><strong id="randu-first">—</strong></div><div><span>Second output</span><strong id="randu-second">—</strong></div></div>
+      <div class="formula" id="randu-formula">third = 6 × second − 9 × first &nbsp;(mod 2<sup>31</sup>)</div>
+      <p class="worked-rule" id="worked-rule" hidden></p>
+      <form id="randu-predict-form" class="prediction-form" novalidate><div class="field"><label for="randu-guess">Your third output</label><input id="randu-guess" type="text" inputmode="numeric" autocomplete="off" placeholder="Whole number from 0 to 2147483647"></div><div class="button-row"><button class="button button-primary" type="submit">Check prediction</button><button class="button" id="reveal-randu" type="button">Reveal the rule</button></div></form>
+      <p class="verdict" id="randu-prediction" role="status" aria-live="polite" data-verdict="randu">No RANDU prediction checked.</p>
+      <p class="limit-note" id="randu-negative">A balanced leading bit and a patternless first view do not establish unpredictability. The prediction below can still be exactly right.</p>
+      <details><summary>More detail: why two outputs—and why one is already enough</summary><div class="details-body"><p>RANDU computes <code>x<sub>next</sub> = 65539x mod 2<sup>31</sup></code>. Because 65539 = 2<sup>16</sup> + 3, consecutive outputs satisfy <code>x[n+2] = 6x[n+1] − 9x[n] (mod 2<sup>31</sup>)</code>. Rearranging gives <code>9x − 6y + z = k</code> for normalized triples, where k is a whole number from −5 to 9: fifteen sheets.</p><p>The two-output rule explains the sheets. But RANDU outputs its whole state, so <strong>one</strong> output already determines the next through the original recurrence. The page never pretends that two are necessary for prediction.</p></div></details>
+    </section>
+
+    <section class="exhibit" id="java" aria-labelledby="java-title">
+      <p class="section-kicker">SAME CAMERA. SAME POINTS. DIFFERENT HIDDEN RULE.</p><h2 id="java-title">No visible sheets. So is Java’s generator safe?</h2>
+      <p>Switch to <code>java.util.Random</code> without moving the camera. Its 48-bit state is hidden, but two signed <code>nextInt()</code> outputs leave only 16 unknown bits to try.</p>
+      <button class="button" id="show-java" type="button">Use Java at this same angle</button>
+      <p class="structure-caveat">Java has sheet families too. One has normal (43587, 36586, 15843) and spacing about 0.000017 of the cube’s side—far too fine to see here. <strong>No visible sheets does not mean no structure, and does not establish security.</strong></p>
+      <form id="java-recover-form" class="prediction-form" novalidate><div class="output-inputs"><div class="field"><label for="java-first">First signed nextInt()</label><input id="java-first" type="text" inputmode="numeric" value="-1170105035" autocomplete="off"></div><div class="field"><label for="java-second">Second signed nextInt()</label><input id="java-second" type="text" inputmode="numeric" value="234785527" autocomplete="off"></div></div><button class="button button-primary" type="submit">Recover state &amp; predict third</button></form>
+      <p class="verdict" id="java-prediction" role="status" aria-live="polite" data-verdict="java">No Java recovery run.</p>
+      <div id="java-candidates" class="candidate-list" hidden></div>
+      <details><summary>How the recovery works</summary><div class="details-body"><p>The first output gives the top 32 bits of a state after one update. Try every low 16-bit half, advance each candidate with <code>(state × 0x5DEECE66D + 0xB) mod 2<sup>48</sup></code>, and keep every match for the second output. If several remain, the page says so instead of choosing one; another output is needed to separate them.</p><p>The predicted value is compared with a value produced separately by the generator. Altering either observation retires the old verdict. For a deeper prediction exercise, visit <a href="https://systemslibrarian.github.io/crypto-lab-next-number/">Next Number</a>.</p></div></details>
+    </section>
+
+    <section class="exhibit" id="control" aria-labelledby="control-title">
+      <p class="section-kicker">A CONTROL, NOT A CERTIFICATE</p><h2 id="control-title">The browser’s generator has no prediction method on this page.</h2>
+      <p>Web Crypto fills a <code>Uint32Array</code> through <code>crypto.getRandomValues</code>. Switch to it at the same angle: no sheets are visible, and this lab offers no recovery or prediction control for it.</p>
+      <button class="button" id="show-browser" type="button">Use Web Crypto at this same angle</button>
+      <p class="limit-note" id="browser-negative"><strong>This is not proof of security.</strong> A picture can expose a bad generator; it can never certify a good one. This page does not call the browser’s output “truly random”, “proven”, or a passing randomness test.</p>
+    </section>
+
+    <section class="exhibit" id="explain" aria-labelledby="explain-title">
+      <p class="section-kicker">THE TAKEAWAY</p><h2 id="explain-title">Why wasn’t looking at the cloud enough?</h2>
+      <details><summary>Reveal a short model answer</summary><div class="details-body"><p>A picture shows only the relationships visible from the chosen view and at the chosen scale. RANDU’s sheets were present before we turned the cloud; Java’s much finer sheets were present even when we could not see them. Unpredictability is about whether someone can compute what comes next, not whether a person can spot a pattern.</p></div></details>
+      <p>A one-time pad has the same lesson: a pad must be unpredictable, not just balanced. Reuse, a guessable seed, or a public recurrence can destroy the secrecy that a neat distribution cannot restore. See the pad byte-by-byte in <a href="https://shannonpad.app/model/">ShannonPad’s one-time-pad model</a>.</p>
+      <div class="scope-note"><strong>Teaching model, not a randomness test.</strong> The three generators, integer arithmetic, point positions, sheet labels and predictions are real. This is not production crypto. It does not run a general spectral test, NIST suite, entropy estimate or certification, and it does not cover other generators.<!-- [extension] point: a future shared Python Challenge can mount here without changing the generator modules. --></div>
+    </section>
+  </main>
+  <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>The planes phenomenon.</strong> George Marsaglia. RANDOM NUMBERS FALL MAINLY IN THE PLANES. Proceedings of the National Academy of Sciences 61(1), pp. 25–28, 1968. <a href="https://doi.org/10.1073/pnas.61.1.25" target="_blank" rel="noopener noreferrer">doi:10.1073/pnas.61.1.25</a>. The original paper naming the general planes problem for congruential generators; the lab’s exact RANDU sheet relation is separately derived and tested, not inferred from a picture.</li>
+      <li><strong>RANDU’s fifteen planes.</strong> R Core Team. Random Numbers from Congruential Generator RANDU. R datasets documentation, package datasets 4.6.0. <a href="https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/randu.html" target="_blank" rel="noopener noreferrer">Official R documentation</a>. States that three-dimensional RANDU triples fall on 15 parallel planes and gives the recurrence used by the lab; its sample triples are spaced five apart, unlike this lab’s non-overlapping consecutive triples.</li>
+      <li><strong>Java SE 21 generator specification.</strong> Oracle. Class Random. Java SE 21 API, java.util.Random. <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Random.html" target="_blank" rel="noopener noreferrer">Java SE 21 API</a>. Specifies the 48-bit seed scrambling, the (state × 0x5DEECE66D + 0xB) update, nextInt() as next(32), and explicitly says that Random is not cryptographically secure.</li>
+      <li><strong>Browser random-value interface.</strong> W3C. Web Cryptography Level 2. W3C First Public Working Draft, 22 April 2025. <a href="https://www.w3.org/TR/WebCryptoAPI/#Crypto-method-getRandomValues" target="_blank" rel="noopener noreferrer">W3C Web Cryptography API</a>. Defines crypto.getRandomValues for filling an integer array, including the 65,536-byte request limit respected by the browser generator module.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+  <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-next-number/">Next Number</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-good-randomness/">Good Randomness</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-noise-to-numbers/">Noise to Numbers</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-structured-vs-unstructured-lattices/">Structured vs Unstructured Lattices</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+  <footer class="scripture-footer"><p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p></footer>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

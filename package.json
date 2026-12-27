@@ -18,7 +18,7 @@
     "reading:check": "node scripts/reading-sync.mjs check"
   },
   "dependencies": {
-    "three": "^0.180.0"
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",

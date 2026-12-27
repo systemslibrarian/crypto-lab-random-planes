@@ -64,6 +64,25 @@ test('the Canvas 2D fallback keeps the lesson and prediction usable without WebG
   await expect(page.locator('#java-prediction')).toHaveAttribute('data-state', 'success');
 });
 
+test('header navigation buttons have matching boxes and vertically centred icons', async ({ page }) => {
+  await boot(page, 'dark');
+  const controls = await page.locator('.cl-btn').evaluateAll((buttons) => buttons.map((button) => {
+    const box = button.getBoundingClientRect();
+    const icon = button.querySelector('svg')!.getBoundingClientRect();
+    return {
+      top: box.top,
+      height: box.height,
+      iconOffset: (icon.top + icon.height / 2) - (box.top + box.height / 2),
+    };
+  }));
+  expect(controls).toHaveLength(2);
+  for (const control of controls) {
+    expect(control.height).toBe(44);
+    expect(Math.abs(control.iconOffset)).toBeLessThanOrEqual(0.01);
+  }
+  expect(Math.abs(controls[0].top - controls[1].top)).toBeLessThanOrEqual(0.01);
+});
+
 test('a 360px viewport has no page overflow and keeps touch controls usable', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await boot(page, 'dark');

@@ -1,0 +1,43 @@
+[
+  {
+    "label": "The planes phenomenon",
+    "citation": "George Marsaglia. RANDOM NUMBERS FALL MAINLY IN THE PLANES. Proceedings of the National Academy of Sciences 61(1), pp. 25–28, 1968.",
+    "doi": "10.1073/pnas.61.1.25",
+    "catalogId": null,
+    "checkedUtc": "2026-12-27",
+    "note": "The original paper naming the general planes problem for congruential generators; the lab’s exact RANDU sheet relation is separately derived and tested, not inferred from a picture."
+  },
+  {
+    "label": "RANDU’s fifteen planes",
+    "citation": "R Core Team. Random Numbers from Congruential Generator RANDU. R datasets documentation, package datasets 4.6.0.",
+    "doi": null,
+    "catalogId": null,
+    "checkedUtc": "2026-12-27",
+    "officialSource": "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/randu.html",
+    "linkLabel": "Official R documentation",
+    "noDoiReason": "The official R documentation page supplies a stable URL and no DOI.",
+    "note": "States that three-dimensional RANDU triples fall on 15 parallel planes and gives the recurrence used by the lab; its sample triples are spaced five apart, unlike this lab’s non-overlapping consecutive triples."
+  },
+  {
+    "label": "Java SE 21 generator specification",
+    "citation": "Oracle. Class Random. Java SE 21 API, java.util.Random.",
+    "doi": null,
+    "catalogId": null,
+    "checkedUtc": "2026-12-27",
+    "officialSource": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Random.html",
+    "linkLabel": "Java SE 21 API",
+    "noDoiReason": "The official Java SE 21 API documentation supplies a stable URL and no DOI.",
+    "note": "Specifies the 48-bit seed scrambling, the (state × 0x5DEECE66D + 0xB) update, nextInt() as next(32), and explicitly says that Random is not cryptographically secure."
+  },
+  {
+    "label": "Browser random-value interface",
+    "citation": "W3C. Web Cryptography Level 2. W3C First Public Working Draft, 22 April 2025.",
+    "doi": null,
+    "catalogId": null,
+    "checkedUtc": "2026-12-27",
+    "officialSource": "https://www.w3.org/TR/WebCryptoAPI/#Crypto-method-getRandomValues",
+    "linkLabel": "W3C Web Cryptography API",
+    "noDoiReason": "The W3C specification supplies a stable standards URL and no DOI; it is a work in progress.",
+    "note": "Defines crypto.getRandomValues for filling an integer array, including the 65,536-byte request limit respected by the browser generator module."
+  }
+]

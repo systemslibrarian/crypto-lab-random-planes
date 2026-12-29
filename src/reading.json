@@ -31,11 +31,11 @@
   },
   {
     "label": "Browser random-value interface",
-    "citation": "W3C. Web Cryptography Level 2. W3C First Public Working Draft, 22 April 2025.",
+    "citation": "W3C. Web Cryptography API Level 2. W3C Working Draft, 21 December 2026.",
     "doi": null,
     "catalogId": null,
     "checkedUtc": "2026-12-27",
-    "officialSource": "https://www.w3.org/TR/WebCryptoAPI/#Crypto-method-getRandomValues",
+    "officialSource": "https://www.w3.org/TR/webcrypto-2/#Crypto-method-getRandomValues",
     "linkLabel": "W3C Web Cryptography API",
     "noDoiReason": "The W3C specification supplies a stable standards URL and no DOI; it is a work in progress.",
     "note": "Defines crypto.getRandomValues for filling an integer array, including the 65,536-byte request limit respected by the browser generator module."

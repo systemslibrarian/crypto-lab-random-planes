@@ -107,3 +107,53 @@ test('reading and related labs are visible initially, outside main, with exact D
   await expect(page.locator('.related-demos')).toBeVisible();
   await expect(page.locator('.related-demos a')).toHaveCount(4);
 });
+
+test('an unapplied point count does not follow the reader to another generator', async ({ page }) => {
+  await boot(page, 'dark');
+  await page.locator('#generator').selectOption('browser');
+  await page.locator('#point-count').fill('300');
+  await page.locator('#generator').selectOption('randu');
+  await expect(page.locator('#point-count')).toHaveValue('5000');
+  await expect(page.locator('#sample-count')).toContainText('15,000 outputs');
+  await expect(page.locator('#sheet-count')).toHaveText('15');
+});
+
+test('the edge-on announcement gives the number of sheets counted from the triples', async ({ page }) => {
+  await boot(page, 'dark');
+  await page.locator('#seed').fill('3');
+  await page.locator('#point-count').fill('400');
+  await page.locator('#settings-form button[type=submit]').click();
+  await expect(page.locator('#sample-count')).toContainText('1,200 outputs');
+  await page.evaluate(() => (window as unknown as { __seek: (angle: number) => void }).__seek(0));
+  const counted = await page.locator('#sheet-count').textContent();
+  expect(counted).toBe('14');
+  await expect(page.locator('#view-announcement')).toHaveText(`${counted} separate sheets, seen edge-on`);
+  await expect(page.locator('#sheet-explanation')).toContainText(`${counted} thin lines`);
+});
+
+test('the reveal opens within two degrees and not at three; other generators are never said to have the sheets', async ({ page }) => {
+  await boot(page, 'dark');
+  const seek = (angle: number) => page.evaluate((a) => (window as unknown as { __seek: (angle: number) => void }).__seek(a), angle);
+  await seek(3);
+  await expect(page.locator('#colour-sheets')).toBeHidden();
+  await seek(1.8);
+  await expect(page.locator('#colour-sheets')).toBeVisible();
+  await page.locator('#colour-sheets').click();
+  await expect(page.locator('#colour-sheets')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#randu-guess').fill('1');
+  await expect(page.locator('#colour-sheets')).toHaveAttribute('aria-pressed', 'false');
+  await seek(40);
+  await page.locator('#generator').selectOption('browser');
+  await expect(page.locator('#view-announcement')).toContainText('from RANDU’s edge-on angle');
+});
+
+test('a refused point count is marked on its own field', async ({ page }) => {
+  await boot(page, 'dark');
+  await page.locator('#point-count').fill('300');
+  await page.locator('#settings-form button[type=submit]').click();
+  await expect(page.locator('#point-count')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#seed')).not.toHaveAttribute('aria-invalid', 'true');
+  await page.locator('#generator').selectOption('java');
+  await expect(page.locator('#point-count')).toHaveValue('5000');
+  await expect(page.locator('#point-count')).not.toHaveAttribute('aria-invalid', 'true');
+});

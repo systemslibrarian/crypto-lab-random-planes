@@ -88,7 +88,9 @@ input[type="range"] { width: 100%; min-height: 44px; padding: 0; accent-color: v
 .turn-control { padding: 12px 0 4px; }
 .label-row { display: flex; justify-content: space-between; gap: 16px; }
 .label-row output { color: var(--accent-text); font: 13px var(--font-mono); }
-.range-labels { display: flex; justify-content: space-between; color: var(--text-muted); font: 11px var(--font-mono); }
+.range-labels { position: relative; display: flex; justify-content: space-between; color: var(--text-muted); font: 11px var(--font-mono); }
+/* The slider runs from −5 to 40, so 0 stands 5/45 of the way along it. */
+.range-labels span:nth-child(2) { position: absolute; left: 11.1%; }
 .zoom-controls { margin-top: 8px; }
 .measurement-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
 .measurement { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background-color: var(--surface); }

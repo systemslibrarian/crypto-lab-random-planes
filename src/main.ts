@@ -30,10 +30,14 @@ function clearVerdicts(): void {
   colourSheets = false;
   view.setColourSheets(false);
   $('#colour-sheets').textContent = 'Colour each sheet';
+  $('#colour-sheets').setAttribute('aria-pressed', 'false');
 }
 
 function updateView(angle: number): void {
-  const crisp = angle <= 0.15;
+  // Within two degrees each sheet smears less than the gap to the next, so all of them are apart.
+  // One pixel of drag turns the cloud about half a degree: a narrower window is missed by hand.
+  const crisp = angle <= 2;
+  const sheets = cloud ? new Set(cloud.sheets).size : 15;
   const announcement = $('#view-announcement');
   announcement.classList.toggle('is-reveal', crisp && kind === 'randu');
   $('#turn-angle').textContent = `${angle.toFixed(1)}° from edge-on`;
@@ -41,17 +45,17 @@ function updateView(angle: number): void {
   if (document.activeElement !== slider) slider.value = Math.min(40, Math.max(0, angle)).toFixed(1);
   if (crisp) {
     announcement.textContent = kind === 'randu'
-      ? '15 separate sheets, seen edge-on'
+      ? `${sheets} separate sheets, seen edge-on`
       : 'No sheets visible at this angle · structure is not ruled out';
   } else if (angle <= 10 && kind === 'randu') {
     announcement.textContent = `The sheets begin to appear · ${angle.toFixed(1)}° from edge-on`;
   } else {
-    announcement.textContent = `${angle < 1 ? 'Near edge-on' : 'Cloud view'} · ${angle.toFixed(1)}° from the sheets`;
+    announcement.textContent = `${angle < 1 ? 'Near edge-on' : 'Cloud view'} · ${angle.toFixed(1)}° ${kind === 'randu' ? 'from the sheets' : 'from RANDU’s edge-on angle'}`;
   }
   const offer = crisp && kind === 'randu';
   $('#colour-sheets').hidden = !offer;
   $('#sheet-explanation').textContent = offer
-    ? 'The points have collapsed into 15 thin lines: the sheets seen edge-on. Colour is computed from k, not guessed from pixels.'
+    ? `The points have collapsed into ${sheets} thin lines: the sheets seen edge-on. Colour is computed from k, not guessed from pixels.`
     : kind === 'randu'
       ? 'Keep turning. The reveal is caused only by your camera movement.'
       : kind === 'java'
@@ -100,7 +104,7 @@ function updatePredictionInputs(): void {
 
 function regenerate(clear = true): void {
   if (clear) clearVerdicts();
-  pointCount = Number($<HTMLInputElement>('#point-count').value);
+  for (const id of ['#seed', '#point-count']) $(id).removeAttribute('aria-invalid');
   cloud = generateCloud(kind, pointCount, seeds[kind]);
   view.setData(cloud);
   view.setColourSheets(colourSheets);
@@ -130,11 +134,12 @@ function applySettings(event?: Event): void {
     if (kind === 'java') seeds.java = parseJavaSeed(seedInput.value);
     const count = Number(countInput.value);
     if (!Number.isInteger(count) || count < 400 || count > 10000) throw new Error('Point count must be a whole number from 400 to 10,000.');
+    pointCount = count;
     regenerate();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     $('#settings-message').textContent = `Refused: ${message} Old predictions and verdicts were retired.`;
-    seedInput.setAttribute('aria-invalid', 'true');
+    (message.startsWith('Point count') ? countInput : seedInput).setAttribute('aria-invalid', 'true');
   }
 }
 
@@ -142,6 +147,8 @@ function setGenerator(next: GeneratorKind): void {
   if (kind === next) return;
   kind = next;
   updateGeneratorCopy();
+  // A count that was typed but not applied does not follow the reader to another generator.
+  $<HTMLInputElement>('#point-count').value = String(pointCount);
   regenerate();
 }
 
@@ -258,9 +265,9 @@ function bindControls(): void {
     kind = 'randu';
     seeds.randu = 12345n;
     seeds.java = 42n;
-    $<HTMLInputElement>('#point-count').value = '5000';
+    pointCount = 5000;
+    $<HTMLInputElement>('#point-count').value = String(pointCount);
     $<HTMLInputElement>('#randu-guess').value = '';
-    $('#colour-sheets').setAttribute('aria-pressed', 'false');
     updateGeneratorCopy();
     view.overview();
     regenerate();
